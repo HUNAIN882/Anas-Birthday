@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Birthday Surprise</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #0a0a0a, #1a1a1a, #000);
+      overflow: hidden;
+      perspective: 1200px;
+      position: relative;
+      font-family: "Poppins", sans-serif;
+    }
+
+    /* floating sparkle effect */
+    body::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: radial-gradient(circle, rgba(255,215,0,0.4) 2px, transparent 2px);
+      background-size: 80px 80px;
+      animation: sparkle 10s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes sparkle {
+      from { transform: translateY(0); }
+      to { transform: translateY(-80px); }
+    }
+
+    /* Surprise Button */
+   .btn {
+  padding: 20px 60px;
+  font-size: 28px;
+  font-weight: bold;
+  color: #FFD700;
+  background: linear-gradient(145deg, #111, #000);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.6s ease;
+  box-shadow: 
+    0 0 25px rgba(255, 215, 0, 0.8),
+    0 0 60px rgba(255, 215, 0, 0.5),
+    inset 0 0 15px rgba(255, 215, 0, 0.3);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  overflow: hidden;
+  perspective: 1000px;
+}
+
+/* golden glowing border moving */
+.btn::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  right: -3px;
+  bottom: -3px;
+  border-radius: 50px;
+  background: linear-gradient(90deg, gold, orange, gold);
+  filter: blur(8px);
+  z-index: -1;
+  animation: borderGlow 3s linear infinite;
+}
+
+@keyframes borderGlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* shine effect */
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 80%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.6), transparent);
+  transform: skewX(-20deg);
+  animation: shine 4s infinite;
+}
+
+@keyframes shine {
+  0% { left: -100%; }
+  50% { left: 120%; }
+  100% { left: 120%; }
+}
+
+/* Hover effects */
+.btn:hover {
+  transform: scale(1.15) rotateX(15deg) rotateY(5deg);
+  box-shadow:
+    0 0 40px gold,
+    0 0 80px rgba(255, 215, 0, 0.8),
+    inset 0 0 20px rgba(255, 215, 0, 0.7);
+  letter-spacing: 4px;
+}
+
+    .btn.hide {
+      transform: scale(5) rotateY(360deg);
+      opacity: 0;
+    }
+
+    /* Card */
+.card {
+  position: absolute;
+  width: 650px;
+  max-width: 90%;
+  min-height: 280px;
+  padding: 45px;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(25px);
+  border: 3px solid transparent;
+  border-radius: 30px;
+  box-shadow: 
+    0 0 40px rgba(255, 215, 0, 0.7),
+    inset 0 0 25px rgba(255, 215, 0, 0.3);
+  transform-style: preserve-3d;
+  transform: rotateY(-90deg) scale(0.5);
+  opacity: 0;
+  transition: transform 1s ease, opacity 1s ease;
+  z-index: 10;
+  overflow: hidden;
+}
+
+/* Golden gradient border glow */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+  padding: 3px;
+  background: linear-gradient(135deg, #FFD700, #FF8C00, #FFD700);
+  -webkit-mask: 
+    linear-gradient(#000 0 0) content-box, 
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  animation: borderGlow 5s linear infinite;
+}
+
+@keyframes borderGlow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* Shine reflection */
+.card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 120%;
+  height: 100%;
+  background: linear-gradient(
+    120deg, 
+    transparent, 
+    rgba(255, 255, 255, 0.2), 
+    transparent
+  );
+  transform: skewX(-25deg);
+  animation: shineCard 6s infinite;
+}
+
+@keyframes shineCard {
+  0% { left: -150%; }
+  60% { left: 120%; }
+  100% { left: 120%; }
+}
+
+.card.show {
+  transform: rotateY(0deg) scale(1);
+  opacity: 1;
+  animation: bounceIn 1.2s ease;
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0.3) rotateY(-90deg); opacity: 0; }
+  60% { transform: scale(1.1) rotateY(0deg); opacity: 1; }
+  100% { transform: scale(1) rotateY(0deg); }
+}
+
+.card h1 {
+  font-size: 34px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.6;
+  background: linear-gradient(90deg, #FFD700, #FFAA00, #FFD700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 
+    0 0 25px rgba(255, 215, 0, 0.8),
+    0 0 60px rgba(255, 215, 0, 0.6);
+  animation: glowText 2s infinite alternate;
+}
+
+@keyframes glowText {
+  from { text-shadow: 0 0 15px rgba(255,215,0,0.6), 0 0 30px rgba(255,215,0,0.4); }
+  to   { text-shadow: 0 0 35px rgba(255,215,0,1), 0 0 70px rgba(255,215,0,0.9); }
+}
+
+
+    .card h1 {
+      font-size: 30px;
+      background: linear-gradient(90deg, #FFD700, #FFAA00, #FFD700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.7), 0 0 40px rgba(255, 215, 0, 0.5);
+      font-weight: 900;
+      line-height: 1.5;
+      text-align: center;
+      animation: glowText 2s infinite alternate;
+    }
+
+    @keyframes glowText {
+      from { text-shadow: 0 0 15px rgba(255,215,0,0.6), 0 0 30px rgba(255,215,0,0.4); }
+      to   { text-shadow: 0 0 30px rgba(255,215,0,1), 0 0 60px rgba(255,215,0,0.8); }
+    }
+
+    /* Balloons */
+    .balloon {
+      position: absolute;
+      bottom: -150px;
+      width: 60px;
+      height: 80px;
+      border-radius: 50%;
+      background: red;
+      animation: floatUp 10s linear infinite;
+      opacity: 0.9;
+      z-index: 2;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -40px;
+      left: 50%;
+      width: 2px;
+      height: 40px;
+      background: white;
+      transform: translateX(-50%);
+    }
+    @keyframes floatUp {
+      from { transform: translateY(0) scale(1); opacity: 1; }
+      to { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+    }
+
+    /* Fireworks */
+    canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <button class="btn" onclick="showCard()">🎁 Surprise</button>
+
+  <div class="card" id="card">
+    <h1>🎉 HAPPY BIRTHDAY ANAS 🎉<br>
+    Khush reh bro hamesha 💛<br>
+    Allah tujhe lambi umar aur kamyabi de 🙌<br>
+    Ab bata treat kab de raha hai? 🍰</h1>
+  </div>
+
+  <!-- Fireworks Canvas -->
+  <canvas id="fireworks"></canvas>
+
+  <!-- Birthday Song -->
+  <audio id="song" src="I Wish You Happy Happy Birthday Song Mp3 Download.mp3"></audio>
+
+  <script>
+    function showCard() {
+      const btn = document.querySelector(".btn");
+      const card = document.getElementById("card");
+      const song = document.getElementById("song");
+      btn.classList.add("hide");
+      setTimeout(() => {
+        card.classList.add("show");
+        launchCelebration();
+        song.play(); // 🎶 play song when card shows
+      }, 1000);
+    }
+
+    // Balloons + Fireworks Celebration
+    function launchCelebration() {
+      // Balloons
+      for (let i = 0; i < 15; i++) {
+        let balloon = document.createElement("div");
+        balloon.className = "balloon";
+        balloon.style.left = Math.random() * 100 + "vw";
+        balloon.style.background = `hsl(${Math.random() * 360}, 80%, 60%)`;
+        balloon.style.animationDuration = (6 + Math.random() * 5) + "s";
+        document.body.appendChild(balloon);
+
+        setTimeout(() => balloon.remove(), 10000);
+      }
+
+      // Fireworks
+      startFireworks();
+    }
+
+    // Fireworks Canvas
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    class Firework {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.particles = [];
+        for (let i = 0; i < 100; i++) {
+          this.particles.push({
+            x: x,
+            y: y,
+            angle: Math.random() * 2 * Math.PI,
+            speed: Math.random() * 5 + 2,
+            radius: 2,
+            alpha: 1
+          });
+        }
+      }
+      update() {
+        this.particles.forEach(p => {
+          p.x += Math.cos(p.angle) * p.speed;
+          p.y += Math.sin(p.angle) * p.speed;
+          p.alpha -= 0.01;
+        });
+      }
+      draw(ctx) {
+        this.particles.forEach(p => {
+          ctx.fillStyle = `rgba(${this.color},${p.alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
+    }
+
+    let fireworks = [];
+    function startFireworks() {
+      setInterval(() => {
+        let x = Math.random() * canvas.width;
+        let y = Math.random() * canvas.height / 2;
+        let color = `${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)},${Math.floor(Math.random()*255)}`;
+        fireworks.push(new Firework(x, y, color));
+      }, 800);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw(ctx);
+        fw.particles = fw.particles.filter(p => p.alpha > 0);
+        if (fw.particles.length === 0) fireworks.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
